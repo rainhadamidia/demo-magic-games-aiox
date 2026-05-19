@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magic Games × AIOX — Transformação Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --p:#8B5CF6;--p2:#7C3AED;--gold:#F59E0B;--pink:#EC4899;--green:#10B981;
+  --red:#EF4444;--bg:#0D0B1A;--bg2:#130F22;--bg3:#0F0C1E;
+  --glass:rgba(255,255,255,0.05);--gb:rgba(255,255,255,0.09);
+  --text:#F1F5F9;--muted:#94A3B8;--r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;}
+
+/* ── UTILS ── */
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(16px,5vw,64px);}
+.sec{padding:100px clamp(16px,5vw,64px);max-width:1200px;margin:0 auto;}
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(139,92,246,0.4),rgba(236,72,153,0.3),transparent);}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s;}
+.reveal.on{opacity:1;transform:none;}
+.rd1{transition-delay:.1s;}.rd2{transition-delay:.2s;}.rd3{transition-delay:.3s;}.rd4{transition-delay:.4s;}
+
+.tag{display:inline-flex;align-items:center;gap:7px;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.25);color:var(--p);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:6px 14px;border-radius:50px;margin-bottom:18px;}
+.tag .d{width:6px;height:6px;border-radius:50%;background:var(--p);animation:blink 1.4s infinite;}
+.tag.gn{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.25);color:var(--green);}
+.tag.gn .d{background:var(--green);}
+.tag.pk{background:rgba(236,72,153,.1);border-color:rgba(236,72,153,.25);color:var(--pink);}
+.tag.pk .d{background:var(--pink);}
+.tag.gd{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.25);color:var(--gold);}
+.tag.gd .d{background:var(--gold);}
+
+h2.sh{font-family:'Poppins',sans-serif;font-size:clamp(26px,4vw,44px);font-weight:800;line-height:1.15;margin-bottom:14px;}
+.ssub{font-size:16px;color:var(--muted);max-width:620px;line-height:1.75;margin-bottom:48px;}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;border:none;transition:all .25s;}
+.btn-p{background:linear-gradient(135deg,var(--p),var(--pink));color:#fff;}
+.btn-p:hover{box-shadow:0 0 36px rgba(139,92,246,.5);transform:translateY(-2px);}
+.btn-o{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.15);}
+.btn-o:hover{border-color:var(--p);background:rgba(139,92,246,.08);}
+.btn-gd{background:linear-gradient(135deg,var(--gold),#f97316);color:#fff;}
+.btn-gd:hover{box-shadow:0 0 32px rgba(245,158,11,.45);transform:translateY(-2px);}
+.btn-gn{background:linear-gradient(135deg,var(--green),#059669);color:#fff;}
+.btn-gn:hover{box-shadow:0 0 32px rgba(16,185,129,.45);transform:translateY(-2px);}
+
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+@keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes shimmer{0%{background-position:-200% center;}100%{background-position:200% center;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
+
+/* ── HEADER ── */
+header{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(13,11,26,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06);height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,5vw,48px);}
+.logo-mg{display:flex;align-items:center;gap:10px;}
+.logo-mg .emoji{font-size:24px;}
+.logo-mg .name{font-family:'Poppins',sans-serif;font-size:16px;font-weight:800;background:linear-gradient(135deg,var(--p),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-mg .sub{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;display:block;margin-top:-3px;}
+nav{display:flex;gap:24px;align-items:center;}
+nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;transition:color .3s;}
+nav a:hover{color:var(--text);}
+.nav-btn{background:linear-gradient(135deg,var(--p),var(--pink));color:#fff!important;padding:8px 18px;border-radius:8px;font-weight:700!important;font-size:13px!important;transition:box-shadow .3s!important;}
+.nav-btn:hover{box-shadow:0 0 20px rgba(139,92,246,.5)!important;}
+.hbg{display:none;flex-direction:column;gap:5px;cursor:pointer;}
+.hbg span{width:22px;height:2px;background:var(--text);border-radius:2px;}
+
+/* ════════════════════════════
+   SEÇÃO 1: HERO
+════════════════════════════ */
+#hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding:100px clamp(16px,5vw,64px) 60px;
+  max-width:1200px;margin:0 auto;position:relative;z-index:1;
+}
+.hero-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden;}
+.hb-orb{position:absolute;border-radius:50%;filter:blur(80px);}
+.hb-o1{width:600px;height:600px;background:rgba(139,92,246,.12);top:-100px;left:-150px;animation:floatY 10s ease-in-out infinite;}
+.hb-o2{width:400px;height:400px;background:rgba(236,72,153,.1);bottom:100px;right:-100px;animation:floatY 8s ease-in-out infinite reverse;}
+.hb-o3{width:300px;height:300px;background:rgba(245,158,11,.07);top:50%;left:50%;animation:floatY 12s ease-in-out infinite;}
+
+.hero-content{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;width:100%;position:relative;z-index:1;}
+
+.h-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);color:var(--gold);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:6px 14px;border-radius:50px;margin-bottom:20px;animation:fadeUp .8s ease both;}
+.h-tag .hd{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:blink 1.2s infinite;}
+
+h1.hero-h{font-family:'Poppins',sans-serif;font-size:clamp(32px,4.5vw,58px);font-weight:900;line-height:1.1;margin-bottom:16px;animation:fadeUp .9s ease .1s both;}
+h1.hero-h .grad{background:linear-gradient(135deg,var(--p),var(--pink),var(--gold));background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 4s linear infinite;}
+.hero-sub{font-size:17px;color:var(--muted);line-height:1.8;max-width:500px;margin-bottom:36px;animation:fadeUp .9s ease .2s both;}
+
+.hero-badges{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px;animation:fadeUp .9s ease .25s both;}
+.hb{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:8px 14px;border-radius:50px;font-size:12px;font-weight:600;}
+.hb span{color:var(--gold);}
+
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp .9s ease .3s both;}
+
+/* Hero right - mockup */
+.hero-right{animation:fadeUp .9s ease .35s both;position:relative;}
+.hero-mockup{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
+  border-radius:20px;padding:24px;backdrop-filter:blur(10px);
+  box-shadow:0 40px 80px rgba(0,0,0,.5),0 0 0 1px rgba(139,92,246,.1);
+}
+.hm-bar{display:flex;align-items:center;gap:8px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.06);}
+.hm-dot{width:10px;height:10px;border-radius:50%;}
+.hm-dot.r{background:#EF4444;}.hm-dot.y{background:#F59E0B;}.hm-dot.g{background:#10B981;}
+.hm-title{font-size:12px;font-family:'Poppins',sans-serif;font-weight:700;color:var(--p);margin-left:8px;letter-spacing:1px;}
+.hm-live{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:10px;color:var(--green);font-weight:600;}
+.hm-live::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 1s infinite;}
+
+.hm-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.hk{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:12px;text-align:center;}
+.hk .v{font-family:'Poppins',sans-serif;font-size:20px;font-weight:800;line-height:1;}
+.hk .l{font-size:9px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.5px;}
+.hk.green .v{color:var(--green);}.hk.purple .v{color:var(--p);}.hk.gold .v{color:var(--gold);}
+
+.hm-chart-bars{display:flex;align-items:flex-end;gap:5px;height:80px;padding:8px;background:rgba(255,255,255,.02);border-radius:8px;margin-bottom:12px;}
+.hcb{flex:1;border-radius:3px 3px 0 0;transition:height .5s;}
+
+.hm-alerts{display:flex;flex-direction:column;gap:7px;}
+.hm-alert{display:flex;align-items:center;gap:10px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);border-radius:8px;padding:9px 12px;font-size:11px;color:var(--text);}
+.hm-alert .ai{font-size:14px;}
+.hm-alert.gold{background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.15);}
+.hm-alert.purple{background:rgba(139,92,246,.06);border-color:rgba(139,92,246,.15);}
+
+/* ════════════════════════════
+   SEÇÃO 2: ANTES vs DEPOIS
+════════════════════════════ */
+.avd-tabs{display:flex;gap:0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:4px;margin-bottom:36px;width:fit-content;}
+.avd-tab{padding:10px 28px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;transition:all .3s;border:none;background:transparent;color:var(--muted);}
+.avd-tab.active{color:#fff;}
+.avd-tab.active.antes{background:linear-gradient(135deg,#EF4444,#DC2626);}
+.avd-tab.active.depois{background:linear-gradient(135deg,var(--green),#059669);}
+
+.avd-panel{display:none;}
+.avd-panel.active{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;animation:fadeUp .4s ease both;}
+
+.avd-card{border-radius:var(--r);padding:22px;backdrop-filter:blur(8px);}
+.avd-card.bad{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);}
+.avd-card.good{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);}
+.avd-card .ai2{font-size:28px;margin-bottom:10px;}
+.avd-card h4{font-size:15px;font-weight:700;margin-bottom:7px;}
+.avd-card.bad h4{color:var(--red);}.avd-card.good h4{color:var(--green);}
+.avd-card p{font-size:13px;color:var(--muted);line-height:1.6;}
+.avd-card .cost{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;}
+.avd-card.bad .cost{background:rgba(239,68,68,.12);color:var(--red);}
+.avd-card.good .cost{background:rgba(16,185,129,.12);color:var(--green);}
+
+/* ════════════════════════════
+   SEÇÃO 3: CHATBOT
+════════════════════════════ */
+.chat-wrapper{display:grid;grid-template-columns:1fr 1.3fr;gap:48px;align-items:start;}
+.chat-info h3{font-family:'Poppins',sans-serif;font-size:22px;font-weight:700;margin-bottom:12px;}
+.chat-info p{font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:20px;}
+.chat-features{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.chat-features li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);}
+.cf-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.2);}
+
+/* Chat UI */
+.chat-ui{
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);
+  border-radius:20px;overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.4);
+}
+.chat-header{
+  background:linear-gradient(135deg,var(--p),var(--pink));
+  padding:16px 20px;display:flex;align-items:center;gap:12px;
+}
+.chat-avatar{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.chat-hinfo .name{font-weight:700;font-size:15px;}
+.chat-hinfo .status{font-size:11px;opacity:.8;display:flex;align-items:center;gap:5px;}
+.chat-hinfo .status::before{content:'';width:6px;height:6px;border-radius:50%;background:#4ADE80;animation:blink 1s infinite;}
+
+.chat-body{height:340px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;}
+.chat-body::-webkit-scrollbar{width:3px;}
+.chat-body::-webkit-scrollbar-thumb{background:rgba(139,92,246,.3);border-radius:3px;}
+
+.msg{max-width:80%;animation:fadeUp .3s ease both;}
+.msg.bot{align-self:flex-start;}
+.msg.user{align-self:flex-end;}
+.msg-bubble{padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5;}
+.msg.bot .msg-bubble{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:var(--text);border-bottom-left-radius:4px;}
+.msg.user .msg-bubble{background:linear-gradient(135deg,var(--p),var(--pink));color:#fff;border-bottom-right-radius:4px;}
+.msg-time{font-size:10px;color:var(--muted);margin-top:3px;padding:0 4px;}
+.msg.user .msg-time{text-align:right;}
+
+.chat-typing{display:none;align-items:center;gap:4px;padding:10px 14px;background:rgba(255,255,255,.06);border-radius:14px;width:60px;border-bottom-left-radius:4px;}
+.chat-typing.show{display:flex;}
+.td{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bounce .8s ease infinite;}
+.td:nth-child(2){animation-delay:.15s;}
+.td:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{0%,80%,100%{transform:scale(0);}40%{transform:scale(1);}}
+
+.quick-replies{padding:10px 16px;display:flex;flex-wrap:wrap;gap:7px;border-top:1px solid rgba(255,255,255,.06);}
+.qr{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.25);color:var(--p);padding:7px 14px;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.qr:hover{background:var(--p);color:#fff;}
+
+.chat-input{display:flex;gap:8px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.06);}
+.chat-input input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 14px;color:var(--text);font-size:13px;outline:none;font-family:'Inter',sans-serif;}
+.chat-input input::placeholder{color:var(--muted);}
+.chat-input input:focus{border-color:var(--p);}
+.chat-send{background:linear-gradient(135deg,var(--p),var(--pink));border:none;border-radius:8px;width:38px;height:38px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;transition:box-shadow .2s;flex-shrink:0;}
+.chat-send:hover{box-shadow:0 0 16px rgba(139,92,246,.4);}
+
+/* ════════════════════════════
+   SEÇÃO 4: AUTOMAÇÃO DE VENDAS
+════════════════════════════ */
+.funnel-wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;align-items:start;}
+
+.funnel{display:flex;flex-direction:column;gap:6px;}
+.funnel-step{
+  border-radius:10px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;transition:all .3s;border:1px solid transparent;
+}
+.funnel-step:hover{transform:translateX(4px);}
+.funnel-step.fs1{background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.25);width:100%;}
+.funnel-step.fs2{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.2);width:90%;margin:0 auto;}
+.funnel-step.fs3{background:rgba(236,72,153,.1);border-color:rgba(236,72,153,.2);width:80%;margin:0 auto;}
+.funnel-step.fs4{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.2);width:68%;margin:0 auto;}
+.funnel-step.fs5{background:rgba(6,182,212,.1);border-color:rgba(6,182,212,.2);width:55%;margin:0 auto;}
+
+.fs-left{display:flex;align-items:center;gap:12px;}
+.fs-icon{font-size:20px;}
+.fs-name{font-size:14px;font-weight:700;}
+.fs-auto{font-size:10px;font-weight:600;padding:2px 8px;border-radius:50px;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.2);color:var(--green);}
+.fs-count{font-family:'Poppins',sans-serif;font-size:22px;font-weight:800;}
+.funnel-step.fs1 .fs-count{color:var(--p);}
+.funnel-step.fs2 .fs-count{color:var(--gold);}
+.funnel-step.fs3 .fs-count{color:var(--pink);}
+.funnel-step.fs4 .fs-count{color:var(--green);}
+.funnel-step.fs5 .fs-count{color:#06b6d4;}
+
+/* CRM mini */
+.crm-panel{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;}
+.crm-header{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between;}
+.crm-title{font-size:13px;font-weight:700;color:var(--p);}
+.crm-search{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:6px 10px;color:var(--text);font-size:12px;outline:none;width:140px;}
+.crm-list{display:flex;flex-direction:column;}
+.crm-row{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.05);transition:background .2s;cursor:pointer;}
+.crm-row:hover{background:rgba(255,255,255,.03);}
+.crm-row:last-child{border-bottom:none;}
+.crm-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.crm-name{flex:1;}
+.crm-name .cn{font-size:13px;font-weight:600;}
+.crm-name .cs{font-size:11px;color:var(--muted);}
+.crm-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:50px;white-space:nowrap;}
+.cb-hot{background:rgba(239,68,68,.15);color:var(--red);}
+.cb-warm{background:rgba(245,158,11,.15);color:var(--gold);}
+.cb-cold{background:rgba(148,163,184,.12);color:var(--muted);}
+.cb-won{background:rgba(16,185,129,.15);color:var(--green);}
+.crm-action{font-size:18px;color:var(--muted);}
+
+/* ════════════════════════════
+   SEÇÃO 5: EXPERIÊNCIA / APP
+════════════════════════════ */
+.app-wrap{display:grid;grid-template-columns:300px 1fr;gap:56px;align-items:start;}
+
+/* Phone mockup */
+.phone-mock{
+  width:280px;
+  background:#111;
+  border-radius:36px;
+  border:2px solid rgba(255,255,255,.15);
+  box-shadow:0 40px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1);
+  overflow:hidden;
+  position:relative;
+}
+.phone-notch{width:100px;height:24px;background:#000;border-radius:0 0 16px 16px;margin:0 auto;position:relative;z-index:2;}
+.phone-screen{padding:0;background:var(--bg2);}
+.ps-header{background:linear-gradient(135deg,var(--p),var(--pink));padding:16px;text-align:center;}
+.ps-header .ph{font-family:'Poppins',sans-serif;font-size:14px;font-weight:800;color:#fff;}
+.ps-header .ps{font-size:10px;color:rgba(255,255,255,.7);margin-top:2px;}
+.ps-points{background:rgba(0,0,0,.3);border-radius:10px;margin:10px;padding:10px;display:flex;align-items:center;justify-content:space-between;}
+.ps-points .lv{font-size:9px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:1px;}
+.ps-points .pts{font-family:'Poppins',sans-serif;font-size:18px;font-weight:800;color:var(--gold);}
+.ps-bar{background:rgba(255,255,255,.15);border-radius:10px;height:4px;margin:6px 0;}
+.ps-bar-fill{background:var(--gold);border-radius:10px;height:100%;transition:width 1s;}
+
+.ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;}
+.ps-item{background:rgba(255,255,255,.06);border-radius:10px;padding:10px;text-align:center;}
+.ps-item .pi{font-size:18px;}
+.ps-item .pt{font-size:9px;color:var(--muted);margin-top:3px;}
+
+.ps-events{padding:0 10px 10px;}
+.pse-title{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.pse-card{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.2);border-radius:8px;padding:10px;margin-bottom:6px;}
+.pse-card .ec{font-size:11px;font-weight:700;color:var(--p);}
+.pse-card .ed{font-size:10px;color:var(--muted);}
+
+/* Loyalty tiers */
+.tiers-wrap{display:flex;flex-direction:column;gap:16px;}
+.tier-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:20px;transition:border-color .3s;}
+.tier-card:hover{border-color:rgba(139,92,246,.3);}
+.tier-header{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.tier-icon{font-size:28px;}
+.tier-name{font-size:16px;font-weight:700;}
+.tier-card.t-bronze .tier-name{color:#CD7F32;}
+.tier-card.t-silver .tier-name{color:#C0C0C0;}
+.tier-card.t-gold .tier-name{color:var(--gold);}
+.tier-card.t-diamond .tier-name{color:#60A5FA;}
+.tier-pts{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);}
+.tier-benefits{display:flex;flex-wrap:wrap;gap:6px;}
+.tb{font-size:11px;padding:3px 9px;border-radius:50px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--text);}
+.tier-bar-wrap{margin-top:10px;}
+.tier-prog{height:4px;background:rgba(255,255,255,.08);border-radius:10px;overflow:hidden;}
+.tier-fill{height:100%;border-radius:10px;transition:width 1.2s ease;}
+.t-bronze .tier-fill{background:linear-gradient(90deg,#CD7F32,#b8680a);}
+.t-silver .tier-fill{background:linear-gradient(90deg,#C0C0C0,#a0a0a0);}
+.t-gold .tier-fill{background:linear-gradient(90deg,var(--gold),#f97316);}
+.t-diamond .tier-fill{background:linear-gradient(90deg,#60A5FA,#8B5CF6);}
+
+/* ════════════════════════════
+   SEÇÃO 6: DASHBOARD
+════════════════════════════ */
+.dash-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;}
+.filter-btn{padding:7px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.1);background:transparent;color:var(--muted);transition:all .2s;}
+.filter-btn.active{background:linear-gradient(135deg,var(--p),var(--pink));border-color:transparent;color:#fff;}
+.filter-btn:hover:not(.active){border-color:var(--p);color:var(--text);}
+
+.dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+.dk2{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px;transition:border-color .3s;}
+.dk2:hover{border-color:rgba(139,92,246,.25);}
+.dk2-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.dk2-val{font-family:'Poppins',sans-serif;font-size:26px;font-weight:800;line-height:1;margin-bottom:4px;}
+.dk2-chg{font-size:11px;font-weight:600;}
+.dk2-chg.up{color:var(--green);}.dk2-chg.dn{color:var(--red);}
+.dk2.kp .dk2-val{color:var(--p);}
+.dk2.kg .dk2-val{color:var(--green);}
+.dk2.kgd .dk2-val{color:var(--gold);}
+.dk2.kpk .dk2-val{color:var(--pink);}
+
+.dash-charts{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;}
+.chart-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:20px;}
+.chart-card h4{font-size:13px;font-weight:700;margin-bottom:16px;color:var(--text);}
+
+/* ════════════════════════════
+   SEÇÃO 7: CASES
+════════════════════════════ */
+.cases-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.case-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;cursor:pointer;transition:all .3s;}
+.case-card:hover{border-color:rgba(139,92,246,.35);transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,.3);}
+.case-emoji{font-size:32px;margin-bottom:12px;}
+.case-title{font-size:16px;font-weight:700;margin-bottom:6px;}
+.case-sub{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5;}
+.case-timeline{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.ct-step{display:flex;align-items:flex-start;gap:10px;}
+.ct-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.ct-text{font-size:12px;color:var(--muted);line-height:1.4;}
+.ct-text strong{color:var(--text);}
+.case-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.cm{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.15);border-radius:8px;padding:10px;text-align:center;}
+.cm .cv{font-size:18px;font-weight:800;color:var(--green);font-family:'Poppins',sans-serif;}
+.cm .cl{font-size:10px;color:var(--muted);}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--bg2);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:32px;max-width:560px;width:100%;position:relative;animation:fadeUp .3s ease both;}
+.modal-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.08);border:none;color:var(--text);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;}
+.modal-close:hover{background:rgba(255,255,255,.15);}
+.modal-case-title{font-family:'Poppins',sans-serif;font-size:20px;font-weight:700;margin-bottom:8px;}
+.modal-timeline{display:flex;flex-direction:column;gap:14px;margin:20px 0;}
+.mt-item{display:flex;gap:14px;}
+.mt-line{display:flex;flex-direction:column;align-items:center;gap:0;}
+.mt-dot2{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.mt-bar{width:2px;flex:1;background:rgba(255,255,255,.08);margin-top:4px;}
+.mt-content{}
+.mt-phase{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;}
+.mt-desc{font-size:13px;color:var(--muted);line-height:1.5;}
+.mt-tag2{font-size:10px;font-weight:700;padding:2px 8px;border-radius:50px;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.2);color:var(--green);margin-top:5px;display:inline-block;}
+
+/* ════════════════════════════
+   SEÇÃO 8: CTA
+════════════════════════════ */
+.cta-box{
+  background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(236,72,153,.1),rgba(245,158,11,.07));
+  border:1px solid rgba(139,92,246,.25);border-radius:24px;
+  padding:clamp(40px,6vw,72px);text-align:center;position:relative;overflow:hidden;
+}
+.cta-box::before{
+  content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);
+  width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(139,92,246,.12),transparent 65%);pointer-events:none;
+}
+.cta-h{font-family:'Poppins',sans-serif;font-size:clamp(26px,4vw,44px);font-weight:900;line-height:1.2;margin-bottom:16px;}
+.cta-sub{font-size:15px;color:var(--muted);max-width:560px;margin:0 auto 36px;line-height:1.75;}
+.cta-form{max-width:480px;margin:0 auto 28px;display:flex;flex-direction:column;gap:12px;}
+.cf-input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 16px;color:var(--text);font-size:14px;font-family:'Inter',sans-serif;outline:none;transition:border-color .3s;}
+.cf-input:focus{border-color:var(--p);}
+.cf-input::placeholder{color:var(--muted);}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-msg{font-size:12px;color:var(--muted);margin-top:4px;}
+.form-success{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);border-radius:10px;padding:16px;font-size:14px;color:var(--green);font-weight:600;display:none;text-align:center;}
+
+/* FOOTER */
+footer{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.06);padding:48px clamp(16px,5vw,64px);text-align:center;}
+footer .fl{font-family:'Poppins',sans-serif;font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--p),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;}
+footer p{font-size:13px;color:var(--muted);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  .hero-content{grid-template-columns:1fr;}
+  .hero-right{display:none;}
+  .chat-wrapper{grid-template-columns:1fr;}
+  .funnel-wrap{grid-template-columns:1fr;}
+  .app-wrap{grid-template-columns:1fr;}
+  .phone-mock{margin:0 auto 32px;}
+  .dash-charts{grid-template-columns:1fr;}
+  .cases-grid{grid-template-columns:1fr 1fr;}
+  .dash-kpis{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:768px){
+  nav{display:none;}
+  nav.open{display:flex;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:rgba(13,11,26,.97);backdrop-filter:blur(20px);padding:24px;gap:18px;border-bottom:1px solid rgba(255,255,255,.06);}
+  .hbg{display:flex;}
+  .avd-panel.active{grid-template-columns:1fr;}
+  .cases-grid{grid-template-columns:1fr;}
+  .cf-row{grid-template-columns:1fr;}
+  .hero-badges{flex-direction:column;align-items:flex-start;}
+}
+@media(max-width:480px){
+  .dash-kpis{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- BG Orbs -->
+<div class="hero-bg" aria-hidden="true">
+  <div class="hb-orb hb-o1"></div>
+  <div class="hb-orb hb-o2"></div>
+  <div class="hb-orb hb-o3"></div>
+</div>
+
+<!-- ══ HEADER ════════════════════════════════ -->
+<header>
+  <div class="logo-mg">
+    <img src="https://magicgames.com.br/wp-content/uploads/2023/05/Logotipo-Magic-Games-Azul.png" alt="Magic Games" style="height:36px;width:auto;filter:brightness(0) invert(1);">
+    <div>
+      <span class="sub" style="margin-top:0;">× AIOX Digital</span>
+    </div>
+  </div>
+  <nav id="nav">
+    <a href="#comparativo">Diagnóstico</a>
+    <a href="#chatbot">Assistente IA</a>
+    <a href="#vendas">Automação</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#cta" class="nav-btn">Vamos Conversar</a>
+  </nav>
+  <div class="hbg" onclick="document.getElementById('nav').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </div>
+</header>
+
+<!-- ══ SEÇÃO 1: HERO ══════════════════════════ -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="h-tag"><span class="hd"></span>30 Anos de Tradição + Tecnologia de Ponta</div>
+      <h1 class="hero-h">
+        Magic Games:<br>
+        O Futuro do<br>
+        <span class="grad">Entretenimento</span><br>
+        Começa Aqui
+      </h1>
+      <p class="hero-sub">
+        Transformação Digital com IA e Automação. Mais tempo para o que importa, mais clientes satisfeitos, mais crescimento — sem aumentar a equipe.
+      </p>
+      <div class="hero-badges">
+        <div class="hb">🤖 <span>IA</span> Atendimento 24/7</div>
+        <div class="hb">🎉 <span>3×</span> mais conversões</div>
+        <div class="hb">📊 <span>Dashboard</span> em tempo real</div>
+        <div class="hb">🎮 <span>App</span> de Fidelidade</div>
+      </div>
+      <div class="hero-cta">
+        <a href="#comparativo" class="btn btn-p">Explorar Soluções →</a>
+        <a href="#chatbot" class="btn btn-o">Ver Demo do Chat</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-mockup">
+        <div class="hm-bar">
+          <div class="hm-dot r"></div><div class="hm-dot y"></div><div class="hm-dot g"></div>
+          <div class="hm-title">AIOX Dashboard — Magic Games</div>
+          <div class="hm-live">AO VIVO</div>
+        </div>
+        <div class="hm-kpis">
+          <div class="hk green"><div class="v" id="hv1">0</div><div class="l">Leads Hoje</div></div>
+          <div class="hk purple"><div class="v" id="hv2">0%</div><div class="l">Conversão</div></div>
+          <div class="hk gold"><div class="v" id="hv3">0</div><div class="l">Festas Mês</div></div>
+        </div>
+        <div class="hm-chart-bars" id="heroBars"></div>
+        <div class="hm-alerts">
+          <div class="hm-alert"><span class="ai">✅</span> Lead qualificado: Festa Infantil — 45 convidados</div>
+          <div class="hm-alert gold"><span class="ai">⚡</span> Proposta enviada automaticamente para Ana Silva</div>
+          <div class="hm-alert purple"><span class="ai">🎉</span> Pagamento confirmado: Excursão Escola ABC</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ SEÇÃO 2: ANTES vs DEPOIS ════════════════ -->
+<section class="sec" id="comparativo">
+  <div class="tag reveal"><span class="d"></span>Diagnóstico</div>
+  <h2 class="sh reveal">Situação Atual vs. Futuro com AIOX</h2>
+  <p class="ssub reveal">Cada ponto de dor de hoje se torna uma vantagem competitiva amanhã.</p>
+
+  <div class="avd-tabs reveal">
+    <button class="avd-tab active antes" onclick="switchTab('antes')">✕ Situação Atual</button>
+    <button class="avd-tab depois" onclick="switchTab('depois')">✓ Com AIOX</button>
+  </div>
+
+  <div id="panel-antes" class="avd-panel active reveal">
+    <div class="avd-card bad"><div class="ai2">📵</div><h4>Atendimento Limitado</h4><p>Funciona apenas no horário comercial. Leads que chegam à noite ou fim de semana ficam sem resposta — e vão para a concorrência.</p><span class="cost">⚠ Perdas diárias de oportunidades</span></div>
+    <div class="avd-card bad"><div class="ai2">📋</div><h4>Processos Manuais</h4><p>Orçamentos, reservas, confirmações e cobranças feitas à mão. Time sobrecarregado com tarefas repetitivas que não geram valor.</p><span class="cost">⚠ 60% do tempo em burocracia</span></div>
+    <div class="avd-card bad"><div class="ai2">🔗</div><h4>Experiência Fragmentada</h4><p>Cliente precisa ligar, mandar mensagem, ir à unidade e repetir tudo de novo. Jornada confusa e cansativa.</p><span class="cost">⚠ NPS abaixo do potencial</span></div>
+    <div class="avd-card bad"><div class="ai2">🎲</div><h4>Decisões sem Dados</h4><p>Sem visibilidade em tempo real. Relatórios demorados, insights tardios. Decisões baseadas em intuição.</p><span class="cost">⚠ Oportunidades perdidas</span></div>
+  </div>
+
+  <div id="panel-depois" class="avd-panel">
+    <div class="avd-card good"><div class="ai2">🤖</div><h4>Atendimento Inteligente 24/7</h4><p>IA qualifica leads, responde dúvidas e agenda visitas a qualquer hora. Nenhuma oportunidade fica sem resposta, nunca.</p><span class="cost">✓ +300% conversões fora do horário</span></div>
+    <div class="avd-card good"><div class="ai2">⚡</div><h4>Automação Completa</h4><p>Orçamentos gerados em segundos, pagamentos integrados, confirmações automáticas. Equipe focada no que realmente importa.</p><span class="cost">✓ -60% tarefas administrativas</span></div>
+    <div class="avd-card good"><div class="ai2">🌐</div><h4>Experiência Omnichannel</h4><p>Site, WhatsApp, App, e-mail — tudo conectado. Cliente é reconhecido em qualquer canal com histórico completo.</p><span class="cost">✓ NPS acima de 80</span></div>
+    <div class="avd-card good"><div class="ai2">📊</div><h4>Decisões Baseadas em Dados</h4><p>Dashboard em tempo real por unidade e serviço. IA preditiva antecipa demanda sazonal e identifica tendências.</p><span class="cost">✓ 80% mais assertividade</span></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ SEÇÃO 3: CHATBOT ══════════════════════════ -->
+<section class="sec" id="chatbot">
+  <div class="tag pk reveal"><span class="d"></span>Demo Interativa</div>
+  <h2 class="sh reveal">Conheça a Mágica —<br>Sua Assistente IA 24/7</h2>
+  <p class="ssub reveal">Experimente agora como seus clientes serão atendidos. Clique nas opções ou digite sua mensagem.</p>
+
+  <div class="chat-wrapper">
+    <div class="chat-info reveal">
+      <h3>Atendimento que nunca para</h3>
+      <p>A Mágica é treinada com toda a expertise da Magic Games. Ela qualifica leads, agenda visitas, responde dúvidas e encaminha para a equipe apenas o que realmente precisa de atenção humana.</p>
+      <ul class="chat-features">
+        <li><div class="cf-icon">🎉</div>Qualificação automática para festas</li>
+        <li><div class="cf-icon">🚌</div>Fluxo completo para excursões</li>
+        <li><div class="cf-icon">📅</div>Agendamento de visitas inteligente</li>
+        <li><div class="cf-icon">💬</div>Integração direta com WhatsApp</li>
+        <li><div class="cf-icon">🔄</div>Histórico por cliente em CRM</li>
+        <li><div class="cf-icon">⏰</div>Disponível 24h, 7 dias por semana</li>
+      </ul>
+    </div>
+
+    <div class="chat-ui reveal rd2">
+      <div class="chat-header">
+        <div class="chat-avatar">🪄</div>
+        <div class="chat-hinfo">
+          <div class="name">Mágica — Magic Games</div>
+          <div class="status">Online agora</div>
+        </div>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <!-- mensagens inseridas via JS -->
+      </div>
+      <div class="chat-typing" id="chatTyping">
+        <div class="td"></div><div class="td"></div><div class="td"></div>
+      </div>
+      <div class="quick-replies" id="quickReplies"></div>
+      <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Digite sua mensagem..." onkeydown="if(event.key==='Enter')sendUserMsg()">
+        <button class="chat-send" onclick="sendUserMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ SEÇÃO 4: AUTOMAÇÃO DE VENDAS ═══════════════ -->
+<section class="sec" id="vendas">
+  <div class="tag gd reveal"><span class="d"></span>Automação de Vendas</div>
+  <h2 class="sh reveal">Funil Inteligente +<br>Mini CRM em Ação</h2>
+  <p class="ssub reveal">Visualize em tempo real como cada lead evolui — de forma automática, sem perder nenhuma oportunidade.</p>
+
+  <div class="funnel-wrap">
+    <div>
+      <div class="funnel reveal" id="funnelWrap">
+        <div class="funnel-step fs1"><div class="fs-left"><span class="fs-icon">📥</span><div><div class="fs-name">Leads Recebidos</div><span class="fs-auto">Automático</span></div></div><div class="fs-count" id="fc1">0</div></div>
+        <div class="funnel-step fs2"><div class="fs-left"><span class="fs-icon">🎯</span><div><div class="fs-name">Qualificados</div><span class="fs-auto">IA</span></div></div><div class="fs-count" id="fc2">0</div></div>
+        <div class="funnel-step fs3"><div class="fs-left"><span class="fs-icon">📄</span><div><div class="fs-name">Proposta Enviada</div><span class="fs-auto">Automático</span></div></div><div class="fs-count" id="fc3">0</div></div>
+        <div class="funnel-step fs4"><div class="fs-left"><span class="fs-icon">🤝</span><div><div class="fs-name">Fechamento</div><span class="fs-auto">Equipe</span></div></div><div class="fs-count" id="fc4">0</div></div>
+        <div class="funnel-step fs5"><div class="fs-left"><span class="fs-icon">⭐</span><div><div class="fs-name">Pós-venda</div><span class="fs-auto">Automático</span></div></div><div class="fs-count" id="fc5">0</div></div>
+      </div>
+    </div>
+
+    <div class="crm-panel reveal rd2">
+      <div class="crm-header">
+        <div class="crm-title">🗂 Pipeline de Leads</div>
+        <input class="crm-search" placeholder="🔍 Buscar..." oninput="filterCRM(this.value)">
+      </div>
+      <div class="crm-list" id="crmList"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ SEÇÃO 5: APP + FIDELIDADE ══════════════════ -->
+<section class="sec" id="app">
+  <div class="tag gn reveal"><span class="d"></span>Experiência do Cliente</div>
+  <h2 class="sh reveal">App Mobile +<br>Fidelidade Gamificada</h2>
+  <p class="ssub reveal">Transforme cada visita em pontos, cada indicação em recompensas. Clientes voltam, trazem amigos e ficam para sempre.</p>
+
+  <div class="app-wrap">
+    <div class="phone-mock reveal">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="ps-header">
+          <div class="ph">🎪 Magic Games</div>
+          <div class="ps">Olá, Família Silva!</div>
+        </div>
+        <div class="ps-points">
+          <div>
+            <div class="lv">Nível: Ouro ⭐</div>
+            <div class="pts" id="phonePoints">0 pts</div>
+            <div class="ps-bar"><div class="ps-bar-fill" id="phoneProg" style="width:0%"></div></div>
+            <div style="font-size:9px;color:rgba(255,255,255,.5);">Faltam 400 pts para Diamante</div>
+          </div>
+        </div>
+        <div class="ps-grid">
+          <div class="ps-item"><div class="pi">🎉</div><div class="pt">Festas</div></div>
+          <div class="ps-item"><div class="pi">🚌</div><div class="pt">Excursões</div></div>
+          <div class="ps-item"><div class="pi">🎮</div><div class="pt">Jogos</div></div>
+          <div class="ps-item"><div class="pi">🎁</div><div class="pt">Resgatar</div></div>
+        </div>
+        <div class="ps-events">
+          <div class="pse-title">Próximos Eventos</div>
+          <div class="pse-card"><div class="ec">🎉 Festa do Gabriel</div><div class="ed">Sáb, 15 Jun • 14h</div></div>
+          <div class="pse-card" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.2);"><div class="ec" style="color:var(--gold);">🚌 Excursão Disney</div><div class="ed">Jul 20-22 • 8 vagas restantes</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-family:'Poppins',sans-serif;font-size:20px;font-weight:700;margin-bottom:24px;">Programa de Fidelidade — 4 Níveis</h3>
+      <div class="tiers-wrap">
+        <div class="tier-card t-bronze reveal">
+          <div class="tier-header"><div class="tier-icon">🥉</div><div><div class="tier-name">Bronze</div><div class="tier-pts">0 – 999 pts</div></div></div>
+          <div class="tier-benefits"><span class="tb">5% desconto</span><span class="tb">Aniversário especial</span><span class="tb">Newsletter VIP</span></div>
+          <div class="tier-bar-wrap"><div class="tier-prog"><div class="tier-fill" style="width:0%" data-w="100%"></div></div></div>
+        </div>
+        <div class="tier-card t-silver reveal rd1">
+          <div class="tier-header"><div class="tier-icon">🥈</div><div><div class="tier-name">Prata</div><div class="tier-pts">1.000 – 2.999 pts</div></div></div>
+          <div class="tier-benefits"><span class="tb">10% desconto</span><span class="tb">Fila prioritária</span><span class="tb">Convidado grátis/mês</span></div>
+          <div class="tier-bar-wrap"><div class="tier-prog"><div class="tier-fill" style="width:0%" data-w="65%"></div></div></div>
+        </div>
+        <div class="tier-card t-gold reveal rd2">
+          <div class="tier-header"><div class="tier-icon">🏆</div><div><div class="tier-name">Ouro</div><div class="tier-pts">3.000 – 5.999 pts</div></div></div>
+          <div class="tier-benefits"><span class="tb">15% desconto</span><span class="tb">Check-in express</span><span class="tb">Brindes mensais</span><span class="tb">Eventos exclusivos</span></div>
+          <div class="tier-bar-wrap"><div class="tier-prog"><div class="tier-fill" style="width:0%" data-w="85%"></div></div></div>
+        </div>
+        <div class="tier-card t-diamond reveal rd3">
+          <div class="tier-header"><div class="tier-icon">💎</div><div><div class="tier-name">Diamante</div><div class="tier-pts">6.000+ pts</div></div></div>
+          <div class="tier-benefits"><span class="tb">20% desconto</span><span class="tb">Gerente exclusivo</span><span class="tb">Ingressos grátis</span><span class="tb">Pré-venda</span><span class="tb">Festa anual VIP</span></div>
+          <div class="tier-bar-wrap"><div class="tier-prog"><div class="tier-fill" style="width:0%" data-w="40%"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ SEÇÃO 6: DASHBOARD ═════════════════════════ -->
+<section class="sec" id="dashboard">
+  <div class="tag reveal"><span class="d"></span>Inteligência de Dados</div>
+  <h2 class="sh reveal">Dashboard Executivo<br>em Tempo Real</h2>
+  <p class="ssub reveal">Visão completa do negócio na palma da mão. Filtre por unidade, período e serviço.</p>
+
+  <div class="dash-filters reveal">
+    <button class="filter-btn active" onclick="setFilter(this,'all')">Todas Unidades</button>
+    <button class="filter-btn" onclick="setFilter(this,'norte')">Magic Norte</button>
+    <button class="filter-btn" onclick="setFilter(this,'sul')">Magic Sul</button>
+    <button class="filter-btn" onclick="setFilter(this,'centro')">Magic Centro</button>
+  </div>
+
+  <div class="dash-kpis reveal">
+    <div class="dk2 kp"><div class="dk2-label">Faturamento Mês</div><div class="dk2-val" id="dkv1">R$ 0</div><div class="dk2-chg up" id="dkg1">↑ 0%</div></div>
+    <div class="dk2 kg"><div class="dk2-label">Festas Realizadas</div><div class="dk2-val" id="dkv2">0</div><div class="dk2-chg up" id="dkg2">↑ 0%</div></div>
+    <div class="dk2 kgd"><div class="dk2-label">NPS Score</div><div class="dk2-val" id="dkv3">0</div><div class="dk2-chg up" id="dkg3">↑ 0</div></div>
+    <div class="dk2 kpk"><div class="dk2-label">Tx. Conversão</div><div class="dk2-val" id="dkv4">0%</div><div class="dk2-chg up" id="dkg4">↑ 0%</div></div>
+  </div>
+
+  <div class="dash-charts reveal">
+    <div class="chart-card"><h4>📊 Faturamento por Mês (R$)</h4><canvas id="chartFat" height="200"></canvas></div>
+    <div class="chart-card"><h4>🎯 Serviços — Distribuição</h4><canvas id="chartPie" height="200"></canvas></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ SEÇÃO 7: CASES ══════════════════════════════ -->
+<section class="sec" id="cases">
+  <div class="tag pk reveal"><span class="d"></span>Jornadas Reais</div>
+  <h2 class="sh reveal">3 Histórias de Transformação</h2>
+  <p class="ssub reveal">Veja como a tecnologia transforma momentos simples em experiências inesquecíveis. Clique em cada card para explorar.</p>
+
+  <div class="cases-grid">
+    <div class="case-card reveal" onclick="openModal('silva')">
+      <div class="case-emoji">👨‍👩‍👧</div>
+      <div class="case-title">Família Silva</div>
+      <div class="case-sub">Jornada completa de contratação de festa de aniversário — do primeiro contato ao pós-evento.</div>
+      <div class="case-timeline">
+        <div class="ct-step"><div class="ct-dot" style="background:var(--p)"></div><div class="ct-text"><strong>22h45</strong> — IA recebe lead pelo site</div></div>
+        <div class="ct-step"><div class="ct-dot" style="background:var(--gold)"></div><div class="ct-text"><strong>Automático</strong> — Orçamento enviado em 2 minutos</div></div>
+        <div class="ct-step"><div class="ct-dot" style="background:var(--green)"></div><div class="ct-text"><strong>Pós-evento</strong> — Fotos enviadas, avaliação coletada</div></div>
+      </div>
+      <div class="case-metrics">
+        <div class="cm"><div class="cv">2min</div><div class="cl">Resposta inicial</div></div>
+        <div class="cm"><div class="cv">⭐4.9</div><div class="cl">Satisfação</div></div>
+      </div>
+    </div>
+
+    <div class="case-card reveal rd1" onclick="openModal('escola')">
+      <div class="case-emoji">🏫</div>
+      <div class="case-title">Escola ABC — Excursão</div>
+      <div class="case-sub">Do interesse inicial ao pós-evento de excursão escolar com 80 alunos.</div>
+      <div class="case-timeline">
+        <div class="ct-step"><div class="ct-dot" style="background:var(--gold)"></div><div class="ct-text"><strong>Diretora</strong> — pesquisou no site às 7h da manhã</div></div>
+        <div class="ct-step"><div class="ct-dot" style="background:var(--p)"></div><div class="ct-text"><strong>IA</strong> — qualificou e agendou visita</div></div>
+        <div class="ct-step"><div class="ct-dot" style="background:var(--green)"></div><div class="ct-text"><strong>Pagamento</strong> — PIX parcelado automático</div></div>
+      </div>
+      <div class="case-metrics">
+        <div class="cm"><div class="cv">80</div><div class="cl">Alunos</div></div>
+        <div class="cm"><div class="cv">100%</div><div class="cl">Confirmação</div></div>
+      </div>
+    </div>
+
+    <div class="case-card reveal rd2" onclick="openModal('fidelizado')">
+      <div class="case-emoji">💎</div>
+      <div class="case-title">Cliente Fidelizado</div>
+      <div class="case-sub">Evolução de Bronze a Diamante em 12 meses — e como o lifetime value triplicou.</div>
+      <div class="case-timeline">
+        <div class="ct-step"><div class="ct-dot" style="background:#CD7F32"></div><div class="ct-text"><strong>Mês 1</strong> — Primeira festa, Bronze</div></div>
+        <div class="ct-step"><div class="ct-dot" style="background:var(--gold)"></div><div class="ct-text"><strong>Mês 6</strong> — 3 visitas, nível Ouro</div></div>
+        <div class="ct-step"><div class="ct-dot" style="background:#60A5FA"></div><div class="ct-text"><strong>Mês 12</strong> — Diamante, embaixador</div></div>
+      </div>
+      <div class="case-metrics">
+        <div class="cm"><div class="cv">3×</div><div class="cl">Lifetime Value</div></div>
+        <div class="cm"><div class="cv">5</div><div class="cl">Indicações feitas</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ SEÇÃO 8: CTA ════════════════════════════════ -->
+<section class="sec" id="cta">
+  <div class="cta-box reveal">
+    <div class="tag" style="margin:0 auto 20px;display:inline-flex;"><span class="d"></span>Próximo Passo</div>
+    <h2 class="cta-h">Gostou do Que Viu?<br><span style="background:linear-gradient(135deg,var(--p),var(--pink),var(--gold));background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite;">Vamos Construir Juntos.</span></h2>
+    <p class="cta-sub">Uma conversa de 30 minutos é suficiente para mostrar exatamente como transformar a Magic Games no maior referencial digital do entretenimento infantil.</p>
+
+    <div class="cta-form" id="ctaForm">
+      <div class="cf-row">
+        <input class="cf-input" id="cf-nome" placeholder="Seu nome" type="text">
+        <input class="cf-input" id="cf-cargo" placeholder="Cargo / Função" type="text">
+      </div>
+      <input class="cf-input" id="cf-email" placeholder="E-mail profissional" type="email">
+      <input class="cf-input" id="cf-tel" placeholder="WhatsApp" type="tel">
+      <textarea class="cf-input" id="cf-msg" placeholder="O que mais te chamou atenção na demo?" rows="3" style="resize:none;"></textarea>
+      <button class="btn btn-p" style="justify-content:center;font-size:15px;padding:16px;" onclick="submitForm()">🚀 Quero Agendar uma Conversa</button>
+      <p class="form-msg">Sem compromisso. Respondemos em até 2 horas.</p>
+    </div>
+    <div class="form-success" id="formSuccess">✅ Recebemos seu contato! Em breve entraremos em contato. Obrigado!</div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ════════════════════════════════════ -->
+<footer>
+  <img src="https://magicgames.com.br/wp-content/uploads/2023/05/Logotipo-Magic-Games-Azul.png" alt="Magic Games" style="height:48px;width:auto;filter:brightness(0) invert(1);margin-bottom:16px;">
+  <p>Demo interativa desenvolvida por <strong style="color:var(--p);">Emily Susan da Silva</strong> — Rainha da Mídia IA Ltda</p>
+  <p style="margin-top:8px;font-size:12px;">Todos os dados apresentados são simulados para fins demonstrativos.</p>
+</footer>
+
+<!-- ══ SCRIPTS ════════════════════════════════════ -->
+<script>
+// ── Scroll Reveal ──────────────────────────────
+const revObs = new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on');});},{threshold:0.08});
+document.querySelectorAll('.reveal').forEach(el=>revObs.observe(el));
+
+// ── Hero Mockup ──────────────────────────────
+function animCount(el,target,suffix,dur){
+  const start=Date.now();
+  const tick=()=>{
+    const p=Math.min((Date.now()-start)/dur,1);
+    el.textContent=Math.floor(p*target)+(suffix||'');
+    if(p<1)requestAnimationFrame(tick);
+  };tick();
+}
+setTimeout(()=>{
+  animCount(document.getElementById('hv1'),47,'',1000);
+  animCount(document.getElementById('hv2'),68,'%',1200);
+  animCount(document.getElementById('hv3'),124,'',1400);
+},600);
+
+const barH=['35%','55%','42%','70%','58%','80%','65%','90%'];
+const barC=['rgba(139,92,246,.5)','rgba(139,92,246,.5)','rgba(139,92,246,.5)','rgba(236,72,153,.5)','rgba(236,72,153,.5)','rgba(16,185,129,.6)','rgba(16,185,129,.6)','rgba(245,158,11,.6)'];
+const barsEl=document.getElementById('heroBars');
+barH.forEach((h,i)=>{
+  const b=document.createElement('div');
+  b.className='hcb';b.style.background=barC[i];b.style.height='5%';b.style.flex='1';b.style.borderRadius='3px 3px 0 0';b.style.transition='height .6s';
+  barsEl.appendChild(b);
+  setTimeout(()=>b.style.height=h,500+i*80);
+});
+
+// ── ANTES vs DEPOIS ─────────────────────────────
+function switchTab(which){
+  document.querySelectorAll('.avd-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.avd-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelector('.avd-tab.'+which).classList.add('active');
+  document.getElementById('panel-'+which).classList.add('active');
+}
+
+// ── CHATBOT ─────────────────────────────────────
+const chatBody=document.getElementById('chatBody');
+const chatTyping=document.getElementById('chatTyping');
+const qrWrap=document.getElementById('quickReplies');
+
+const flows={
+  start:{
+    bot:"Olá! 🎪 Sou a **Mágica**, assistente virtual da Magic Games! Estou aqui 24 horas para te ajudar. O que você procura hoje?",
+    qr:["🎉 Quero uma festa incrível!","🚌 Me conta sobre excursões","🗺 Conhecer as unidades","💬 Falar com a equipe"]
+  },
+  festa:{
+    bot:"Que emocionante! Adoro organizar festas especiais 🎂 Para eu montar o orçamento perfeito, me conta: **qual o nome do(a) aniversariante?**",
+    qr:[]
+  },
+  festa2:{
+    bot:"Que nome lindo! 💜 E qual a data que você tem em mente para a festa? (pode ser aproximada)",
+    qr:["Próximo mês","Daqui 2 meses","Ainda não defini"]
+  },
+  festa3:{
+    bot:"Anotado! Quantos convidados você espera? Isso nos ajuda a preparar o espaço ideal 🎈",
+    qr:["Até 30 pessoas","31 a 60 pessoas","61 a 100 pessoas","Mais de 100"]
+  },
+  festa4:{
+    bot:"Perfeito! Com base no que você me disse, já consigo preparar um **orçamento personalizado**. Posso enviar pelo WhatsApp agora? 📱",
+    qr:["Sim, me envia!","Prefiro e-mail","Quero agendar uma visita"]
+  },
+  festaFim:{
+    bot:"Ótimo! 🎉 Vou preparar seu orçamento personalizado agora mesmo. Nossa equipe também vai entrar em contato em breve para tirar qualquer dúvida. Pode deixar que vai ser uma festa INCRÍVEL! 🪄",
+    qr:["Obrigada! 💜","Ver outras opções","Voltar ao início"]
+  },
+  excursao:{
+    bot:"Que ótimo! Nossas excursões são experiências únicas 🚌✨ É para um grupo escolar ou família?",
+    qr:["👨‍👩‍👧 Grupo Familiar","🏫 Grupo Escolar","👥 Empresa / Corporativo"]
+  },
+  excursao2:{
+    bot:"Maravilha! Quantas pessoas aproximadamente? Isso me ajuda a verificar disponibilidade e montar a proposta.",
+    qr:["Até 20 pessoas","21 a 50 pessoas","51 a 100 pessoas","Mais de 100"]
+  },
+  excursao3:{
+    bot:"Entendido! 📋 Já tenho tudo que preciso para montar uma proposta completa para você. Vou enviar por WhatsApp com todos os detalhes, valores e roteiros disponíveis. Tudo bem?",
+    qr:["Sim, pode enviar!","Prefiro uma ligação","Quero ver os destinos"]
+  },
+  unidades:{
+    bot:"Temos unidades incríveis! 🗺 Aqui estão nossas localizações:\n\n🏰 **Magic Norte** — Zona Norte, parque completo\n🎪 **Magic Sul** — Shopping MegaMall\n🌟 **Magic Centro** — Parque Temático\n\nQual fica mais perto de você?",
+    qr:["Magic Norte","Magic Sul","Magic Centro","Ver todas no mapa"]
+  },
+  atendente:{
+    bot:"Vou te conectar com nossa equipe agora! 👋 Clique no botão abaixo para falar direto pelo WhatsApp — em horário comercial respondemos em minutos!",
+    qr:["💬 Abrir WhatsApp","Prefiro continuar aqui"]
+  },
+  reset:{
+    bot:"Claro! Posso te ajudar com mais alguma coisa? 😊",
+    qr:["🎉 Quero uma festa!","🚌 Excursões","🗺 Nossas unidades","💬 Falar com equipe"]
+  }
+};
+
+let chatState='start';
+let festaNome='';
+const stateMap={
+  "🎉 Quero uma festa incrível!":["festa",true],
+  "🚌 Me conta sobre excursões":["excursao",true],
+  "🗺 Conhecer as unidades":["unidades",true],
+  "💬 Falar com a equipe":["atendente",true],
+  "Sim, me envia!":["festaFim",true],
+  "Prefiro e-mail":["festaFim",true],
+  "Quero agendar uma visita":["festaFim",true],
+  "Obrigada! 💜":["reset",true],
+  "Ver outras opções":["reset",true],
+  "Voltar ao início":["start",true],
+  "Próximo mês":["festa3",true],
+  "Daqui 2 meses":["festa3",true],
+  "Ainda não defini":["festa3",true],
+  "Até 30 pessoas":["festa4",true],
+  "31 a 60 pessoas":["festa4",true],
+  "61 a 100 pessoas":["festa4",true],
+  "Mais de 100":["festa4",true],
+  "👨‍👩‍👧 Grupo Familiar":["excursao2",true],
+  "🏫 Grupo Escolar":["excursao2",true],
+  "👥 Empresa / Corporativo":["excursao2",true],
+  "Até 20 pessoas":["excursao3",true],
+  "21 a 50 pessoas":["excursao3",true],
+  "51 a 100 pessoas":["excursao3",true],
+  "Mais de 100":["excursao3",true],
+  "Sim, pode enviar!":["reset",true],
+  "Prefiro uma ligação":["reset",true],
+  "Ver os destinos":["reset",true],
+  "💬 Abrir WhatsApp":["reset",true],
+  "Prefiro continuar aqui":["reset",true],
+  "Magic Norte":["reset",true],
+  "Magic Sul":["reset",true],
+  "Magic Centro":["reset",true],
+  "Ver todas no mapa":["reset",true],
+};
+
+function addMsg(text,who,delay=0){
+  setTimeout(()=>{
+    const d=document.createElement('div');
+    d.className='msg '+who;
+    const bubble=document.createElement('div');
+    bubble.className='msg-bubble';
+    bubble.innerHTML=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+    const time=document.createElement('div');
+    time.className='msg-time';
+    time.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    d.appendChild(bubble);d.appendChild(time);
+    chatBody.appendChild(d);
+    chatBody.scrollTop=chatBody.scrollHeight;
+  },delay);
+}
+
+function setQR(options){
+  qrWrap.innerHTML='';
+  options.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='qr';btn.textContent=opt;
+    btn.onclick=()=>handleQR(opt);
+    qrWrap.appendChild(btn);
+  });
+}
+
+function showTyping(ms=1200){
+  return new Promise(res=>{
+    chatTyping.classList.add('show');
+    chatBody.scrollTop=chatBody.scrollHeight;
+    setTimeout(()=>{chatTyping.classList.remove('show');res();},ms);
+  });
+}
+
+async function triggerState(state){
+  chatState=state;
+  const flow=flows[state];
+  if(!flow)return;
+  setQR([]);
+  await showTyping(1000+Math.random()*600);
+  addMsg(flow.bot,'bot');
+  setTimeout(()=>setQR(flow.qr||[]),400);
+}
+
+async function handleQR(opt){
+  addMsg(opt,'user');
+  setQR([]);
+  if(chatState==='festa' && !stateMap[opt]){
+    festaNome=opt;
+    await showTyping(900);
+    addMsg(`Que nome lindo, **${opt}**! 💜 E qual a data que você tem em mente para a festa? (pode ser aproximada)`,'bot');
+    setQR(["Próximo mês","Daqui 2 meses","Ainda não defini"]);
+    chatState='festa2';
+    return;
+  }
+  const next=stateMap[opt];
+  if(next)triggerState(next[0]);
+  else{
+    await showTyping(700);
+    addMsg("Entendido! Vou verificar isso para você. 😊",'bot');
+    setTimeout(()=>setQR(flows.reset.qr),400);
+  }
+}
+
+function sendUserMsg(){
+  const inp=document.getElementById('chatInput');
+  const val=inp.value.trim();
+  if(!val)return;
+  handleQR(val);
+  inp.value='';
+}
+
+// Inicia chat
+setTimeout(()=>triggerState('start'),600);
+
+// ── CRM ────────────────────────────────────────
+const leads=[
+  {name:'Ana Beatriz S.',service:'Festa 50 pax',status:'hot',color:'#EC4899'},
+  {name:'Carlos Mendes',service:'Excursão Escola',status:'won',color:'#8B5CF6'},
+  {name:'Família Rodrigues',service:'Festa 30 pax',status:'warm',color:'#F59E0B'},
+  {name:'Escola Santa Cruz',service:'Excursão 80 pax',status:'hot',color:'#EF4444'},
+  {name:'Patricia Lima',service:'Festa Premium',status:'cold',color:'#94A3B8'},
+  {name:'João Ferreira',service:'Excursão Fam.',status:'warm',color:'#10B981'},
+  {name:'Creche Sol Nascente',service:'Excursão 40 pax',status:'won',color:'#06B6D4'},
+];
+const statusLabel={hot:'🔥 Quente',warm:'🌡 Morno',cold:'❄ Frio',won:'✅ Fechado'};
+const statusClass={hot:'cb-hot',warm:'cb-warm',cold:'cb-cold',won:'cb-won'};
+const initials=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
+const bgColors=['#8B5CF6','#EC4899','#F59E0B','#10B981','#EF4444','#06B6D4','#6366F1'];
+
+function renderCRM(data){
+  const list=document.getElementById('crmList');
+  list.innerHTML='';
+  data.forEach((l,i)=>{
+    const row=document.createElement('div');row.className='crm-row';
+    row.innerHTML=`<div class="crm-av" style="background:${bgColors[i%bgColors.length]}20;color:${bgColors[i%bgColors.length]};border:1px solid ${bgColors[i%bgColors.length]}40">${initials(l.name)}</div><div class="crm-name"><div class="cn">${l.name}</div><div class="cs">${l.service}</div></div><span class="crm-badge ${statusClass[l.status]}">${statusLabel[l.status]}</span>`;
+    list.appendChild(row);
+  });
+}
+renderCRM(leads);
+
+function filterCRM(q){
+  renderCRM(leads.filter(l=>l.name.toLowerCase().includes(q.toLowerCase())||l.service.toLowerCase().includes(q.toLowerCase())));
+}
+
+// ── Funil ──────────────────────────────────────
+const funnelVals=[248,187,134,89,72];
+const funnelIds=['fc1','fc2','fc3','fc4','fc5'];
+const funnelObs=new IntersectionObserver(es=>{
+  if(es[0].isIntersecting){
+    funnelIds.forEach((id,i)=>animCount(document.getElementById(id),funnelVals[i],'',1000+i*200));
+    funnelObs.disconnect();
+  }
+},{threshold:0.3});
+funnelObs.observe(document.getElementById('funnelWrap'));
+
+// ── App phone ──────────────────────────────────
+const phoneObs=new IntersectionObserver(es=>{
+  if(es[0].isIntersecting){
+    animCount(document.getElementById('phonePoints'),3600,' pts',1200);
+    setTimeout(()=>document.getElementById('phoneProg').style.width='72%',300);
+    funnelObs.disconnect();
+  }
+},{threshold:0.3});
+phoneObs.observe(document.querySelector('.phone-mock'));
+
+// Tier bars
+const tierObs=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){
+      const fill=e.target.querySelector('.tier-fill');
+      if(fill)fill.style.width=fill.dataset.w;
+    }
+  });
+},{threshold:0.3});
+document.querySelectorAll('.tier-card').forEach(c=>tierObs.observe(c));
+
+// ── Charts ─────────────────────────────────────
+const dashData={
+  all:{fat:{'Jan':82,'Fev':91,'Mar':78,'Abr':105,'Mai':118,'Jun':134,'Jul':122,'Ago':148,'Set':139,'Out':162,'Nov':180,'Dez':210},kpis:['R$ 1,38M','248','87','68%'],chg:['+24%','+18%','+12pts','+9%'],pie:[45,30,25]},
+  norte:{fat:{'Jan':28,'Fev':32,'Mar':26,'Abr':38,'Mai':41,'Jun':48,'Jul':43,'Ago':52,'Set':49,'Out':57,'Nov':63,'Dez':74},kpis:['R$ 485K','89','84','72%'],chg:['+31%','+22%','+8pts','+11%'],pie:[50,28,22]},
+  sul:{fat:{'Jan':24,'Fev':27,'Mar':22,'Abr':31,'Mai':34,'Jun':39,'Jul':36,'Ago':43,'Set':41,'Out':48,'Nov':53,'Dez':62},kpis:['R$ 392K','72','89','65%'],chg:['+19%','+14%','+15pts','+7%'],pie:[42,33,25]},
+  centro:{fat:{'Jan':30,'Fev':32,'Mar':30,'Abr':36,'Mai':43,'Jun':47,'Jul':43,'Ago':53,'Set':49,'Out':57,'Nov':64,'Dez':74},kpis:['R$ 503K','87','90','71%'],chg:['+27%','+20%','+9pts','+12%'],pie:[44,31,25]},
+};
+
+const ctxFat=document.getElementById('chartFat').getContext('2d');
+const ctxPie=document.getElementById('chartPie').getContext('2d');
+let chartFat,chartPie;
+
+function buildCharts(key){
+  const d=dashData[key];
+  const labels=Object.keys(d.fat);
+  const vals=Object.values(d.fat);
+  const kpivs=['dkv1','dkv2','dkv3','dkv4'];
+  const kpig=['dkg1','dkg2','dkg3','dkg4'];
+  const kl=['R$ ','','',''];
+  const ks=['','','','%'];
+  [d.kpis[0],d.kpis[1],d.kpis[2],d.kpis[3]].forEach((v,i)=>document.getElementById(kpivs[i]).textContent=v);
+  d.chg.forEach((c,i)=>document.getElementById(kpig[i]).textContent='↑ '+c);
+
+  if(chartFat)chartFat.destroy();
+  if(chartPie)chartPie.destroy();
+
+  Chart.defaults.color='#94A3B8';
+  Chart.defaults.font.family='Inter';
+
+  chartFat=new Chart(ctxFat,{type:'bar',data:{labels,datasets:[{label:'Faturamento (R$ mil)',data:vals,backgroundColor:'rgba(139,92,246,.6)',borderColor:'rgba(139,92,246,1)',borderWidth:1,borderRadius:6,hoverBackgroundColor:'rgba(236,72,153,.7)'}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,.04)'}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{callback:v=>'R$'+v+'k'}}}}});
+
+  chartPie=new Chart(ctxPie,{type:'doughnut',data:{labels:['Festas','Excursões','Entretenimento'],datasets:[{data:d.pie,backgroundColor:['rgba(139,92,246,.8)','rgba(245,158,11,.8)','rgba(16,185,129,.8)'],borderColor:'rgba(255,255,255,.08)',borderWidth:2,hoverOffset:8}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{padding:16,font:{size:12}}}},cutout:'65%'}});
+}
+buildCharts('all');
+
+function setFilter(btn,key){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildCharts(key);
+}
+
+// ── MODAL cases ────────────────────────────────
+const caseData={
+  silva:{
+    title:'👨‍👩‍👧 Família Silva — Festa de Aniversário',
+    sub:'Sofia completou 6 anos e a mamãe queria uma festa inesquecível.',
+    steps:[
+      {phase:'22h45 — Primeiro Contato',desc:'Mônica Silva acessa o site da Magic Games depois que a filha dormiu. Inicia conversa com a Mágica.',color:'var(--p)'},
+      {phase:'22h47 — Qualificação Automática',desc:'IA coleta: nome, data desejada (15/Jun), 50 convidados, tema Unicórnio. Tudo em 2 minutos.',color:'var(--gold)',tag:'Automático'},
+      {phase:'22h49 — Orçamento Enviado',desc:'Sistema gera proposta personalizada e envia por WhatsApp com link de pagamento e opções de pacote.',color:'var(--pink)',tag:'Zero humano'},
+      {phase:'09h15 — Follow-up',desc:'IA verifica se Mônica abriu o orçamento e envia lembrete gentil no dia seguinte.',color:'var(--green)',tag:'Automático'},
+      {phase:'Dia da Festa — Experiência',desc:'Fotos enviadas automaticamente para a família. Avaliação solicitada 2 dias depois.',color:'#60A5FA',tag:'IA'},
+    ],
+    metrics:[{v:'2min',l:'Resposta inicial'},{v:'⭐4.9',l:'NPS Sofia'},{v:'R$4.800',l:'Ticket'},{v:'3',l:'Indicações geradas'}]
+  },
+  escola:{
+    title:'🏫 Escola ABC — Excursão Escolar',
+    sub:'80 alunos do 3º ano precisavam de uma excursão educativa e divertida.',
+    steps:[
+      {phase:'07h20 — Pesquisa Online',desc:'Diretora Carla encontra Magic Games no Google e acessa o site.',color:'var(--gold)'},
+      {phase:'07h22 — Chat Qualificado',desc:'IA identifica grupo escolar, 80 alunos, data em julho, e coleta contato para proposta.',color:'var(--p)',tag:'Automático'},
+      {phase:'08h00 — Proposta Completa',desc:'Documento PDF com roteiro, preços, termos e link de pagamento PIX enviado ao e-mail da diretora.',color:'var(--pink)',tag:'Zero espera'},
+      {phase:'3 dias depois — Fechamento',desc:'Diretora assina digitalmente. Sistema dispara confirmação para pais via WhatsApp em massa.',color:'var(--green)',tag:'Automático'},
+      {phase:'Pós-Evento',desc:'Galeria de fotos enviada aos pais. Pesquisa de satisfação disparada. 98% de aprovação.',color:'#60A5FA'},
+    ],
+    metrics:[{v:'80',l:'Alunos'},{v:'100%',l:'Confirmados'},{v:'R$12K',l:'Receita'},{v:'98%',l:'Aprovação'}]
+  },
+  fidelizado:{
+    title:'💎 Maria — De Bronze a Diamante',
+    sub:'Em 12 meses, Maria se tornou a maior embaixadora da Magic Games na região.',
+    steps:[
+      {phase:'Mês 1 — Bronze',desc:'Primeira festa do filho. Entra no programa de fidelidade com 300 pontos.',color:'#CD7F32'},
+      {phase:'Mês 3 — Prata',desc:'Segunda visita com a família. Acumula 1.200 pontos. Recebe convite exclusivo.',color:'#C0C0C0',tag:'Automático'},
+      {phase:'Mês 6 — Ouro',desc:'3 visitas, indicou 2 amigas. Pontuação: 3.400pts. Check-in express liberado.',color:'var(--gold)',tag:'Gamificação'},
+      {phase:'Mês 10 — Diamante',desc:'IA detecta padrão e envia oferta personalizada. Maria fecha pacote anual.',color:'#60A5FA',tag:'IA Preditiva'},
+      {phase:'Mês 12 — Embaixadora',desc:'5 indicações, review publicado, foto no mural VIP. Lifetime Value: 3× da média.',color:'var(--green)'},
+    ],
+    metrics:[{v:'3×',l:'Lifetime Value'},{v:'5',l:'Indicações'},{v:'⭐5.0',l:'NPS'},{v:'💎',l:'Diamante'}]
+  }
+};
+
+function openModal(key){
+  const d=caseData[key];
+  const steps=d.steps.map((s,i)=>`<div class="mt-item"><div class="mt-line"><div class="mt-dot2" style="background:${s.color}"></div>${i<d.steps.length-1?'<div class="mt-bar"></div>':''}</div><div class="mt-content"><div class="mt-phase" style="color:${s.color}">${s.phase}</div><div class="mt-desc">${s.desc}</div>${s.tag?`<span class="mt-tag2">${s.tag}</span>`:''}</div></div>`).join('');
+  const metrics=d.metrics.map(m=>`<div class="cm"><div class="cv">${m.v}</div><div class="cl">${m.l}</div></div>`).join('');
+  document.getElementById('modalContent').innerHTML=`<div class="modal-case-title">${d.title}</div><p style="font-size:13px;color:var(--muted);margin-bottom:4px;">${d.sub}</p><div class="modal-timeline">${steps}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">${metrics}</div>`;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+// ── Form ──────────────────────────────────────
+function submitForm(){
+  const nome=document.getElementById('cf-nome').value.trim();
+  const email=document.getElementById('cf-email').value.trim();
+  if(!nome||!email){alert('Por favor, preencha nome e e-mail.');return;}
+  document.getElementById('ctaForm').style.display='none';
+  document.getElementById('formSuccess').style.display='block';
+}
+</script>
+</body>
+</html>
